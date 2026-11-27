@@ -18,6 +18,8 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TypedEntityData;
 
 import java.util.StringJoiner;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 public final class EggifyCommand {
     private EggifyCommand() {
@@ -29,16 +31,23 @@ public final class EggifyCommand {
 
     private static LiteralArgumentBuilder<CommandSourceStack> buildRoot() {
         return Commands.literal("eggify")
-            .then(Commands.literal("info")
-                .requires(PermissionHelper::canUseCommand)
-                .executes(context -> showInfo(context.getSource())))
-            .then(Commands.literal("held")
-                .requires(PermissionHelper::canDebugCommand)
-                .executes(context -> showHeldItemInfo(context.getSource())))
-            .then(Commands.literal("reload")
-                .requires(PermissionHelper::canReloadCommand)
-                .executes(context -> reloadConfig(context.getSource())))
+            .then(restricted("info", PermissionHelper::canUseCommand, EggifyCommand::showInfo))
+            .then(restricted("held", PermissionHelper::canDebugCommand, EggifyCommand::showHeldItemInfo))
+            .then(restricted("reload", PermissionHelper::canReloadCommand, EggifyCommand::reloadConfig))
             .executes(context -> Command.SINGLE_SUCCESS);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> restricted(String name,
+            Predicate<CommandSourceStack> allowed, ToIntFunction<CommandSourceStack> execute) {
+        // Snapshot 8 cannot serialize arbitrary permission predicates in the suggestion tree.
+        return Commands.literal(name).executes(context -> {
+            CommandSourceStack source = context.getSource();
+            if (!allowed.test(source)) {
+                source.sendFailure(Component.literal("You do not have permission to use this Eggify command."));
+                return 0;
+            }
+            return execute.applyAsInt(source);
+        });
     }
 
     private static int reloadConfig(CommandSourceStack source) {

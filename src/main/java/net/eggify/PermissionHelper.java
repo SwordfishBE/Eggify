@@ -1,9 +1,10 @@
 package net.eggify;
 
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
 import net.eggify.config.EggifyConfig;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -115,6 +116,7 @@ public final class PermissionHelper {
     }
 
     private static boolean hasPermission(ServerPlayer player, String permission) {
-        return Permissions.check(player, permission, false);
+        // LuckPerms translates Fabric identifiers back to dotted permission nodes.
+        return ((PermissionContextOwner) player).checkPermission(Identifier.parse(permission.replaceFirst("\\.", ":")), false);
     }
 }

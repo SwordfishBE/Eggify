@@ -35,7 +35,6 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    include(implementation("me.lucko:fabric-permissions-api:0.7.0"))
     clientCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     clientRuntimeOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 
@@ -90,12 +89,12 @@ loom.runs.named('gameTest') {
 }
 
 tasks.register('sourceZip', Zip) {
-    archiveFileName = "${project.archives_base_name}-${project.version}-snapshot-7-github-source.zip"
+    archiveFileName = "${project.archives_base_name}-${project.version}-${project.minecraft_version}-github-source.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     from('.') {
         include '.gitattributes', '.gitignore', 'build.gradle', 'gradle.properties', 'gradlew', 'gradlew.bat'
         include 'LICENSE', 'README.md', 'settings.gradle', 'CHANGELOG.md', 'VALIDATION-2.1.0.md'
-        include 'COMPATIBILITY-MOONRISE.md', 'src/**', 'gradle/**', '.github/**'
+        include 'COMPATIBILITY-MOONRISE.md', 'SNAPSHOT-8-REVIEW.md', 'src/**', 'gradle/**', '.github/**'
     }
     preserveFileTimestamps = false
     reproducibleFileOrder = true
